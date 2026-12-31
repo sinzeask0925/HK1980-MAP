@@ -26,6 +26,22 @@
             background: #e5e3df;
             z-index: 1;
         }
+        #boot-error {
+            display: none;
+            position: fixed;
+            left: 12px;
+            right: 12px;
+            bottom: 12px;
+            z-index: 2000;
+            background: rgba(153, 27, 27, 0.95);
+            color: #fff;
+            padding: 8px 12px;
+            border-radius: 6px;
+            font-size: 12px;
+            line-height: 1.4;
+            word-break: break-word;
+            box-shadow: 0 4px 14px rgba(0, 0, 0, 0.3);
+        }
 
         .control-panel {
             position: fixed;
@@ -295,11 +311,30 @@
             </div>
 
             <div id="status-msg" class="status"></div>
-            <div class="hint">讀取 ./數據/（備援 ./data/）三個控制站 JSON；放大至 Z14 顯示圖示。</div>
+            <div class="hint">讀取 ./data/（備援 ./數據/）三個控制站 JSON；放大至 Z14 顯示圖示。</div>
         </div>
     </div>
 
     <div id="map"></div>
+    <div id="boot-error"></div>
+
+    <script>
+        (function () {
+            const bootErr = document.getElementById("boot-error");
+            function showBootError(msg) {
+                if (!bootErr) return;
+                bootErr.style.display = "block";
+                bootErr.textContent = "腳本錯誤：" + msg;
+            }
+            window.addEventListener("error", function (ev) {
+                showBootError((ev && ev.message ? ev.message : "未知錯誤") + (ev && ev.lineno ? " (L" + ev.lineno + ")" : ""));
+            });
+            window.addEventListener("unhandledrejection", function (ev) {
+                const reason = ev && ev.reason;
+                showBootError(reason && reason.message ? reason.message : String(reason || "Promise 錯誤"));
+            });
+        })();
+    </script>
 
     <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
     <script src="https://cdnjs.cloudflare.com/ajax/libs/proj4js/2.9.0/proj4.js"></script>
@@ -313,7 +348,7 @@
                 {
                     key: "bm",
                     label: "水準點",
-                    candidates: ["./數據/bm_stations.json", "./data/bm_stations.json"],
+                    candidates: ["./data/bm_stations.json", "./數據/bm_stations.json"],
                     color: "#b45309",
                     fillColor: "#d97706",
                     statId: "stat-bm",
@@ -322,7 +357,7 @@
                 {
                     key: "traverse",
                     label: "導線測量站",
-                    candidates: ["./數據/traverse_stations.json", "./data/traverse_stations.json"],
+                    candidates: ["./data/traverse_stations.json", "./數據/traverse_stations.json"],
                     color: "#15803d",
                     fillColor: "#16a34a",
                     statId: "stat-traverse",
@@ -331,7 +366,7 @@
                 {
                     key: "trig",
                     label: "三角網測站",
-                    candidates: ["./數據/trig_stations.json", "./data/trig_stations.json"],
+                    candidates: ["./data/trig_stations.json", "./數據/trig_stations.json"],
                     color: "#991b1b",
                     fillColor: "#dc2626",
                     statId: "stat-trig",
@@ -372,7 +407,6 @@
                         "</svg>"
                     );
                 }
-                // bm：向上箭頭（水準點）
                 return (
                     '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
                     '<path d="M12 3L20 13.5H15V21H9V13.5H4L12 3Z" ' +
@@ -721,9 +755,9 @@
             L.control.layers(
                 { "Google 街道": googleStreet, "Google 衛星": googleSatellite, "OSM": osmLayer, "地政總署": landsdLayer },
                 {
-                    '<span class="station-legend"><span class="station-icon-wrap">' + getStationSvg("bm", 15, null) + '</span>水準點</span>': layerGroups.bm,
-                    '<span class="station-legend"><span class="station-icon-wrap">' + getStationSvg("traverse", 15, null) + '</span>導線測量站</span>': layerGroups.traverse,
-                    '<span class="station-legend"><span class="station-icon-wrap">' + getStationSvg("trig", 15, null) + '</span>三角網測站</span>': layerGroups.trig
+                    '<span class="station-legend"><span class="station-dot" style="background:#d97706;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>水準點</span>': layerGroups.bm,
+                    '<span class="station-legend"><span class="station-dot" style="background:#16a34a;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>導線測量站</span>': layerGroups.traverse,
+                    '<span class="station-legend"><span class="station-dot" style="background:#dc2626;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>三角網測站</span>': layerGroups.trig
                 },
                 { position: "topright" }
             ).addTo(map);
