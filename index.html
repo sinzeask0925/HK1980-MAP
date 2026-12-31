@@ -52,7 +52,7 @@
             padding: 10px 12px;
             border-radius: 8px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
-            width: 280px;
+            width: 286px;
             max-height: calc(100dvh - 28px);
             overflow-y: auto;
             font-size: 12px;
@@ -148,6 +148,7 @@
         .result-box { background: #f8fafc; border: 1px solid #dbe4ee; }
         .measure-box { background: #fff7ed; border: 1px solid #fed7aa; }
         .layer-status-box { background: #f0f9ff; border: 1px solid #bae6fd; }
+        .find-box { background: #f5f3ff; border: 1px solid #ddd6fe; }
         .section-header {
             display: flex;
             align-items: center;
@@ -156,6 +157,11 @@
             font-weight: 700;
             color: #334155;
             margin-bottom: 5px;
+        }
+        .section-actions {
+            display: flex;
+            gap: 4px;
+            flex-shrink: 0;
         }
         .section-box.collapsed .section-header { margin-bottom: 0; }
         .section-box.collapsed .section-body { display: none; }
@@ -168,6 +174,58 @@
             color: #334155;
             cursor: pointer;
             font-weight: 700;
+        }
+
+        .find-row {
+            display: flex;
+            gap: 5px;
+            align-items: center;
+        }
+        .find-row input {
+            flex: 1;
+            min-width: 0;
+            padding: 4px 6px;
+            border: 1px solid #cbd5e1;
+            border-radius: 4px;
+            font-size: 12px;
+            font-family: monospace;
+            background: #fff;
+        }
+        .find-row button {
+            padding: 4px 8px;
+            border: none;
+            border-radius: 4px;
+            background: #5b21b6;
+            color: #fff;
+            font-size: 11px;
+            font-weight: 700;
+            cursor: pointer;
+            flex-shrink: 0;
+        }
+        .find-results {
+            margin-top: 6px;
+            max-height: 130px;
+            overflow-y: auto;
+            display: flex;
+            flex-direction: column;
+            gap: 4px;
+        }
+        .find-item {
+            padding: 4px 6px;
+            background: #fff;
+            border: 1px solid #e2e8f0;
+            border-radius: 4px;
+            cursor: pointer;
+            text-align: left;
+            line-height: 1.35;
+        }
+        .find-item:hover {
+            border-color: #7c3aed;
+            background: #faf5ff;
+        }
+        .find-item-meta {
+            color: #64748b;
+            font-size: 10px;
         }
 
         .coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
@@ -218,7 +276,7 @@
             .control-panel {
                 top: 8px; left: 8px;
                 width: calc(100vw - 62px); max-width: calc(100vw - 62px);
-                max-height: 48dvh; padding: 8px 10px;
+                max-height: 52dvh; padding: 8px 10px;
             }
             .control-panel.collapsed { max-width: calc(100vw - 62px); padding: 5px 9px; }
             .control-panel h3 { font-size: 13px; }
@@ -261,7 +319,9 @@
             <div id="result-section" class="section-box result-box">
                 <div class="section-header">
                     <span>坐標與高度</span>
-                    <button type="button" id="btn-toggle-result" class="mini-toggle">收起</button>
+                    <div class="section-actions">
+                        <button type="button" id="btn-toggle-result" class="mini-toggle">收起</button>
+                    </div>
                 </div>
                 <div class="section-body">
                     <div class="coord-grid">
@@ -277,7 +337,10 @@
             <div id="layer-section" class="section-box layer-status-box">
                 <div class="section-header">
                     <span>控制站圖層</span>
-                    <button type="button" id="btn-reload-layers" class="mini-toggle">重載</button>
+                    <div class="section-actions">
+                        <button type="button" id="btn-reload-layers" class="mini-toggle">重載</button>
+                        <button type="button" id="btn-toggle-layer" class="mini-toggle">收起</button>
+                    </div>
                 </div>
                 <div class="section-body">
                     <div class="layer-stat-row">
@@ -296,10 +359,28 @@
                 </div>
             </div>
 
+            <div id="find-station-section" class="section-box find-box">
+                <div class="section-header">
+                    <span>找站號碼</span>
+                    <div class="section-actions">
+                        <button type="button" id="btn-toggle-find" class="mini-toggle">收起</button>
+                    </div>
+                </div>
+                <div class="section-body">
+                    <div class="find-row">
+                        <input type="text" id="input-station-code" placeholder="輸入站號，如 10017">
+                        <button type="button" id="btn-find-station">搜尋</button>
+                    </div>
+                    <div id="station-search-results" class="find-results"></div>
+                </div>
+            </div>
+
             <div id="measure-section" class="section-box measure-box">
                 <div class="section-header">
                     <span>測量尺數據</span>
-                    <button type="button" id="btn-toggle-measure" class="mini-toggle">收起</button>
+                    <div class="section-actions">
+                        <button type="button" id="btn-toggle-measure" class="mini-toggle">收起</button>
+                    </div>
                 </div>
                 <div class="section-body">
                     <div class="coord-grid">
@@ -437,12 +518,26 @@
             const toggleBtn = document.getElementById("btn-toggle");
             const btnOpenBrowser = document.getElementById("btn-open-browser");
             const resultSection = document.getElementById("result-section");
+            const layerSection = document.getElementById("layer-section");
+            const findSection = document.getElementById("find-station-section");
             const measureSection = document.getElementById("measure-section");
             const btnToggleResult = document.getElementById("btn-toggle-result");
+            const btnToggleLayer = document.getElementById("btn-toggle-layer");
+            const btnToggleFind = document.getElementById("btn-toggle-find");
             const btnToggleMeasure = document.getElementById("btn-toggle-measure");
             const btnReloadLayers = document.getElementById("btn-reload-layers");
+            const inputStationCode = document.getElementById("input-station-code");
+            const btnFindStation = document.getElementById("btn-find-station");
+            const searchResultsEl = document.getElementById("station-search-results");
             const btnMeasure = document.getElementById("btn-measure");
             const btnClearMeasure = document.getElementById("btn-clear-measure");
+
+            function bindSectionToggle(btn, section) {
+                btn.addEventListener("click", function () {
+                    const isCollapsed = section.classList.toggle("collapsed");
+                    btn.textContent = isCollapsed ? "打開" : "收起";
+                });
+            }
 
             function pickFirst(obj, keys) {
                 if (!obj || typeof obj !== "object") return undefined;
@@ -477,14 +572,10 @@
                 const isCollapsed = panelEl.classList.toggle("collapsed");
                 toggleBtn.textContent = isCollapsed ? "展開" : "收起";
             });
-            btnToggleResult.addEventListener("click", function () {
-                const isCollapsed = resultSection.classList.toggle("collapsed");
-                btnToggleResult.textContent = isCollapsed ? "打開" : "收起";
-            });
-            btnToggleMeasure.addEventListener("click", function () {
-                const isCollapsed = measureSection.classList.toggle("collapsed");
-                btnToggleMeasure.textContent = isCollapsed ? "打開" : "收起";
-            });
+            bindSectionToggle(btnToggleResult, resultSection);
+            bindSectionToggle(btnToggleLayer, layerSection);
+            bindSectionToggle(btnToggleFind, findSection);
+            bindSectionToggle(btnToggleMeasure, measureSection);
 
             if (typeof L === "undefined" || typeof proj4 === "undefined") {
                 statusEl.textContent = "未能載入地圖套件";
@@ -596,6 +687,9 @@
 
                     return {
                         layerKey: cfg.key,
+                        layerLabel: cfg.label,
+                        color: cfg.color,
+                        fillColor: cfg.fillColor,
                         code: code,
                         name: name,
                         type: pickFirst(st, ["type"]) || cfg.label,
@@ -613,6 +707,68 @@
             }
 
             const stationsByLayer = { bm: [], traverse: [], trig: [] };
+            let highlightPopup = null;
+
+            function buildStationPopupHtml(st) {
+                const eStr = isNaN(st.e) ? "--" : Number(st.e).toFixed(3);
+                const nStr = isNaN(st.n) ? "--" : Number(st.n).toFixed(3);
+                const rlHtml = st.rl !== null ? "平水 (HKPD)：<code>" + st.rl.toFixed(4) + " m</code><br>" : "";
+                const extraParts = [st.monuType, st.claAcurcy, st.levAcurcy].filter(Boolean);
+                const extraHtml = extraParts.length ? "（" + escapeHtml(extraParts.join(" / ")) + "）" : "";
+                const targetUrl = (st.url && /^https?:\/\//i.test(st.url)) ? st.url : DEFAULT_STATION_URL;
+
+                return (
+                    '<div style="font-size:12px;line-height:1.45;min-width:185px;">' +
+                        "<b>" + escapeHtml(st.code) + "</b> — " + escapeHtml(st.name || "") + "<br>" +
+                        "類別：" + escapeHtml(st.type || st.layerLabel) + extraHtml + "<br>" +
+                        "E: <code>" + eStr + "</code> / N: <code>" + nStr + "</code><br>" +
+                        rlHtml +
+                        '<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">' +
+                            '<button type="button" class="use-station-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">填入查詢</button>' +
+                            '<button type="button" class="copy-code-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">複製點號</button>' +
+                            '<a href="' + escapeHtml(targetUrl) + '" target="_blank" rel="noopener noreferrer" style="padding:3px 6px;font-size:11px;background:' + st.fillColor + ';color:#fff;text-decoration:none;border-radius:3px;">開測量站網頁</a>' +
+                        "</div>" +
+                    "</div>"
+                );
+            }
+
+            function bindStationPopupEvents(el, st) {
+                if (!el) return;
+                const useBtn = el.querySelector(".use-station-btn");
+                const copyBtn = el.querySelector(".copy-code-btn");
+                if (useBtn) {
+                    useBtn.addEventListener("click", function () {
+                        panelEl.classList.remove("collapsed");
+                        toggleBtn.textContent = "收起";
+                        updateLocation(st.lat, st.lng, st.e, st.n, true);
+                    });
+                }
+                if (copyBtn) {
+                    copyBtn.addEventListener("click", function () {
+                        const codeText = String(st.code || "");
+                        if (navigator.clipboard && navigator.clipboard.writeText) {
+                            navigator.clipboard.writeText(codeText).then(function () { alert("已複製點號：" + codeText); });
+                        } else {
+                            prompt("請手動複製點號：", codeText);
+                        }
+                    });
+                }
+            }
+
+            function focusStation(st) {
+                const group = layerGroups[st.layerKey];
+                if (group && !map.hasLayer(group)) {
+                    map.addLayer(group);
+                }
+                map.once("moveend", function () {
+                    highlightPopup = L.popup({ maxWidth: 280 })
+                        .setLatLng([st.lat, st.lng])
+                        .setContent(buildStationPopupHtml(st))
+                        .openOn(map);
+                    bindStationPopupEvents(highlightPopup.getElement(), st);
+                });
+                map.flyTo([st.lat, st.lng], Math.max(map.getZoom(), 16));
+            }
 
             function renderStationsInView() {
                 let totalShown = 0;
@@ -629,54 +785,14 @@
                         const st = list[i];
                         if (!bounds.contains([st.lat, st.lng])) continue;
 
-                        const eStr = isNaN(st.e) ? "--" : Number(st.e).toFixed(3);
-                        const nStr = isNaN(st.n) ? "--" : Number(st.n).toFixed(3);
-                        const rlHtml = st.rl !== null ? "平水 (HKPD)：<code>" + st.rl.toFixed(4) + " m</code><br>" : "";
-                        const extraParts = [st.monuType, st.claAcurcy, st.levAcurcy].filter(Boolean);
-                        const extraHtml = extraParts.length ? "（" + escapeHtml(extraParts.join(" / ")) + "）" : "";
-                        const targetUrl = (st.url && /^https?:\/\//i.test(st.url)) ? st.url : DEFAULT_STATION_URL;
-
                         const markerSt = L.marker([st.lat, st.lng], {
                             icon: createStationDivIcon(cfg.key, st),
                             keyboard: false
                         });
 
-                        const popupHtml =
-                            '<div style="font-size:12px;line-height:1.45;min-width:185px;">' +
-                                "<b>" + escapeHtml(st.code) + "</b> — " + escapeHtml(st.name || "") + "<br>" +
-                                "類別：" + escapeHtml(st.type || cfg.label) + extraHtml + "<br>" +
-                                "E: <code>" + eStr + "</code> / N: <code>" + nStr + "</code><br>" +
-                                rlHtml +
-                                '<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">' +
-                                    '<button type="button" class="use-station-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">填入查詢</button>' +
-                                    '<button type="button" class="copy-code-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">複製點號</button>' +
-                                    '<a href="' + escapeHtml(targetUrl) + '" target="_blank" rel="noopener noreferrer" style="padding:3px 6px;font-size:11px;background:' + cfg.fillColor + ';color:#fff;text-decoration:none;border-radius:3px;">開測量站網頁</a>' +
-                                "</div>" +
-                            "</div>";
-
-                        markerSt.bindPopup(popupHtml);
+                        markerSt.bindPopup(buildStationPopupHtml(st));
                         markerSt.on("popupopen", function (ev) {
-                            const el = ev.popup.getElement();
-                            if (!el) return;
-                            const useBtn = el.querySelector(".use-station-btn");
-                            const copyBtn = el.querySelector(".copy-code-btn");
-                            if (useBtn) {
-                                useBtn.addEventListener("click", function () {
-                                    panelEl.classList.remove("collapsed");
-                                    toggleBtn.textContent = "收起";
-                                    updateLocation(st.lat, st.lng, st.e, st.n, true);
-                                });
-                            }
-                            if (copyBtn) {
-                                copyBtn.addEventListener("click", function () {
-                                    const codeText = String(st.code || "");
-                                    if (navigator.clipboard && navigator.clipboard.writeText) {
-                                        navigator.clipboard.writeText(codeText).then(function () { alert("已複製點號：" + codeText); });
-                                    } else {
-                                        prompt("請手動複製點號：", codeText);
-                                    }
-                                });
-                            }
+                            bindStationPopupEvents(ev.popup.getElement(), st);
                         });
 
                         markerSt.addTo(group);
@@ -690,6 +806,66 @@
                     statusEl.textContent = totalShown ? ("畫面顯示 " + totalShown + " 個控制站") : "";
                 }
             }
+
+            function runStationSearch() {
+                const q = String(inputStationCode.value || "").trim().toLowerCase();
+                searchResultsEl.innerHTML = "";
+                if (!q) {
+                    searchResultsEl.innerHTML = '<div class="find-item-meta">請輸入站號或地點關鍵字。</div>';
+                    return;
+                }
+
+                const all = []
+                    .concat(stationsByLayer.bm || [])
+                    .concat(stationsByLayer.traverse || [])
+                    .concat(stationsByLayer.trig || []);
+
+                const matches = all.filter(function (st) {
+                    const c = String(st.code || "").toLowerCase();
+                    const n = String(st.name || "").toLowerCase();
+                    return c === q || c.indexOf(q) !== -1 || n.indexOf(q) !== -1;
+                });
+
+                matches.sort(function (a, b) {
+                    const aExact = String(a.code || "").toLowerCase() === q ? 0 : 1;
+                    const bExact = String(b.code || "").toLowerCase() === q ? 0 : 1;
+                    return aExact - bExact;
+                });
+
+                if (!matches.length) {
+                    searchResultsEl.innerHTML = '<div class="find-item-meta">找不到符合的控制站。</div>';
+                    return;
+                }
+
+                const top = matches.slice(0, 12);
+                top.forEach(function (st) {
+                    const btn = document.createElement("button");
+                    btn.type = "button";
+                    btn.className = "find-item";
+                    btn.innerHTML =
+                        "<div><b>" + escapeHtml(st.code) + "</b> · " + escapeHtml(st.layerLabel) + "</div>" +
+                        '<div class="find-item-meta">' + escapeHtml(st.name || "--") + "</div>";
+                    btn.addEventListener("click", function () {
+                        focusStation(st);
+                    });
+                    searchResultsEl.appendChild(btn);
+                });
+
+                if (matches.length > 12) {
+                    const more = document.createElement("div");
+                    more.className = "find-item-meta";
+                    more.textContent = "共 " + matches.length + " 筆，顯示前 12 筆";
+                    searchResultsEl.appendChild(more);
+                }
+            }
+
+            btnFindStation.addEventListener("click", runStationSearch);
+            inputStationCode.addEventListener("keydown", function (ev) {
+                if (ev.key === "Enter") {
+                    ev.preventDefault();
+                    runStationSearch();
+                }
+            });
 
             async function fetchCandidates(candidates) {
                 let lastErr = null;
