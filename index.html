@@ -52,7 +52,7 @@
             padding: 10px 12px;
             border-radius: 8px;
             box-shadow: 0 3px 12px rgba(0, 0, 0, 0.2);
-            width: 286px;
+            width: 296px;
             max-height: calc(100dvh - 28px);
             overflow-y: auto;
             font-size: 12px;
@@ -269,14 +269,14 @@
             filter: drop-shadow(0 1px 1.5px rgba(0, 0, 0, 0.45));
         }
 
-        .leaflet-control-layers { font-size: 11px; }
+        .leaflet-control-layers { font-size: 11px; max-height: 65dvh; overflow-y: auto; }
         .leaflet-control-layers-toggle { width: 32px !important; height: 32px !important; }
 
         @media (max-width: 600px) {
             .control-panel {
                 top: 8px; left: 8px;
                 width: calc(100vw - 62px); max-width: calc(100vw - 62px);
-                max-height: 52dvh; padding: 8px 10px;
+                max-height: 55dvh; padding: 8px 10px;
             }
             .control-panel.collapsed { max-width: calc(100vw - 62px); padding: 5px 9px; }
             .control-panel h3 { font-size: 13px; }
@@ -344,16 +344,28 @@
                 </div>
                 <div class="section-body">
                     <div class="layer-stat-row">
+                        <span class="station-legend"><span id="legend-trig_major" class="station-icon-wrap"></span>大三角網測站</span>
+                        <span id="stat-trig_major" class="coord-value">--</span>
+                    </div>
+                    <div class="layer-stat-row">
+                        <span class="station-legend"><span id="legend-trig_minor" class="station-icon-wrap"></span>小三角網測站</span>
+                        <span id="stat-trig_minor" class="coord-value">--</span>
+                    </div>
+                    <div class="layer-stat-row">
+                        <span class="station-legend"><span id="legend-traverse_1st" class="station-icon-wrap"></span>一等導線站</span>
+                        <span id="stat-traverse_1st" class="coord-value">--</span>
+                    </div>
+                    <div class="layer-stat-row">
+                        <span class="station-legend"><span id="legend-traverse_2nd" class="station-icon-wrap"></span>二等導線站</span>
+                        <span id="stat-traverse_2nd" class="coord-value">--</span>
+                    </div>
+                    <div class="layer-stat-row">
+                        <span class="station-legend"><span id="legend-traverse_a" class="station-icon-wrap"></span>導線站（A種類標誌）</span>
+                        <span id="stat-traverse_a" class="coord-value">--</span>
+                    </div>
+                    <div class="layer-stat-row">
                         <span class="station-legend"><span id="legend-bm" class="station-icon-wrap"></span>水準點</span>
                         <span id="stat-bm" class="coord-value">--</span>
-                    </div>
-                    <div class="layer-stat-row">
-                        <span class="station-legend"><span id="legend-traverse" class="station-icon-wrap"></span>導線測量站</span>
-                        <span id="stat-traverse" class="coord-value">--</span>
-                    </div>
-                    <div class="layer-stat-row">
-                        <span class="station-legend"><span id="legend-trig" class="station-icon-wrap"></span>三角網測站</span>
-                        <span id="stat-trig" class="coord-value">--</span>
                     </div>
                     <div id="layer-err-msg" class="layer-err"></div>
                 </div>
@@ -392,7 +404,7 @@
             </div>
 
             <div id="status-msg" class="status"></div>
-            <div class="hint">讀取 ./data/（備援 ./數據/）三個控制站 JSON；放大至 Z14 顯示圖示。</div>
+            <div class="hint">讀取 ./data/（備援 ./數據/）6 個控制站 JSON；放大至 Z14 顯示圖示。</div>
         </div>
     </div>
 
@@ -427,80 +439,106 @@
 
             const LAYER_CONFIGS = [
                 {
+                    key: "trig_major",
+                    label: "大三角網測站",
+                    candidates: ["./data/trig_major_stations.json", "./數據/trig_major_stations.json"],
+                    fillColor: "#dc2626",
+                    statId: "stat-trig_major",
+                    legendId: "legend-trig_major"
+                },
+                {
+                    key: "trig_minor",
+                    label: "小三角網測站",
+                    candidates: ["./data/trig_minor_stations.json", "./數據/trig_minor_stations.json"],
+                    fillColor: "#dc2626",
+                    statId: "stat-trig_minor",
+                    legendId: "legend-trig_minor"
+                },
+                {
+                    key: "traverse_1st",
+                    label: "一等導線站",
+                    candidates: ["./data/traverse_1st_stations.json", "./數據/traverse_1st_stations.json"],
+                    fillColor: "#dc2626",
+                    statId: "stat-traverse_1st",
+                    legendId: "legend-traverse_1st"
+                },
+                {
+                    key: "traverse_2nd",
+                    label: "二等導線站",
+                    candidates: ["./data/traverse_2nd_stations.json", "./數據/traverse_2nd_stations.json"],
+                    fillColor: "#dc2626",
+                    statId: "stat-traverse_2nd",
+                    legendId: "legend-traverse_2nd"
+                },
+                {
+                    key: "traverse_a",
+                    label: "導線站（A種類標誌）",
+                    candidates: ["./data/traverse_a_stations.json", "./數據/traverse_a_stations.json"],
+                    fillColor: "#dc2626",
+                    statId: "stat-traverse_a",
+                    legendId: "legend-traverse_a"
+                },
+                {
                     key: "bm",
                     label: "水準點",
                     candidates: ["./data/bm_stations.json", "./數據/bm_stations.json"],
-                    color: "#b45309",
-                    fillColor: "#d97706",
+                    fillColor: "#b91c1c",
                     statId: "stat-bm",
                     legendId: "legend-bm"
-                },
-                {
-                    key: "traverse",
-                    label: "導線測量站",
-                    candidates: ["./data/traverse_stations.json", "./數據/traverse_stations.json"],
-                    color: "#15803d",
-                    fillColor: "#16a34a",
-                    statId: "stat-traverse",
-                    legendId: "legend-traverse"
-                },
-                {
-                    key: "trig",
-                    label: "三角網測站",
-                    candidates: ["./data/trig_stations.json", "./數據/trig_stations.json"],
-                    color: "#991b1b",
-                    fillColor: "#dc2626",
-                    statId: "stat-trig",
-                    legendId: "legend-trig"
                 }
             ];
 
-            function getStationSvg(key, size, st) {
+            function getStationSvg(key, size) {
                 const s = size || 18;
-                if (key === "trig") {
-                    const cls = String((st && (st.CLA_ACURCY || st.claAcurcy)) || "").toUpperCase();
-                    const isMajor = cls === "H1" || cls === "1" || cls === "MAJOR";
-                    const pad = isMajor ? 1.5 : 4;
+                if (key === "trig_major") {
                     return (
                         '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
-                        '<polygon points="12,' + pad + ' ' + (24 - pad) + ',21 ' + pad + ',21" ' +
-                        'fill="#dc2626" stroke="#ffffff" stroke-width="1.8" stroke-linejoin="round"/>' +
+                        '<polygon points="12,1.5 22.5,21 1.5,21" fill="#dc2626" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>' +
                         "</svg>"
                     );
                 }
-                if (key === "traverse") {
-                    const cls = String((st && (st.CLA_ACURCY || st.claAcurcy)) || "").toUpperCase();
-                    const isFirst = cls === "1" || cls === "1ST" || cls === "T1";
-                    const isTypeA = String((st && st.monuType) || "").toUpperCase().indexOf("A") !== -1;
-                    if (isTypeA && !isFirst) {
-                        return (
-                            '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
-                            '<rect x="4.5" y="4.5" width="15" height="15" rx="1.5" ' +
-                            'fill="#16a34a" stroke="#ffffff" stroke-width="1.8"/>' +
-                            "</svg>"
-                        );
-                    }
+                if (key === "trig_minor") {
                     return (
                         '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
-                        '<circle cx="12" cy="12" r="8.5" fill="#ffffff" stroke="#16a34a" stroke-width="2.2"/>' +
-                        (isFirst ? '<circle cx="12" cy="12" r="5.5" fill="none" stroke="#16a34a" stroke-width="1.6"/>' : "") +
-                        '<circle cx="12" cy="12" r="3.4" fill="#16a34a"/>' +
+                        '<polygon points="12,5 20,19.5 4,19.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>' +
                         "</svg>"
                     );
                 }
+                if (key === "traverse_1st") {
+                    return (
+                        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<circle cx="12" cy="12" r="9" fill="#ffffff" stroke="#dc2626" stroke-width="2.2"/>' +
+                        '<circle cx="12" cy="12" r="4.5" fill="#dc2626"/>' +
+                        "</svg>"
+                    );
+                }
+                if (key === "traverse_2nd") {
+                    return (
+                        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<circle cx="12" cy="12" r="6.2" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>' +
+                        "</svg>"
+                    );
+                }
+                if (key === "traverse_a") {
+                    return (
+                        '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
+                        '<rect x="5" y="5" width="14" height="14" rx="1.5" fill="#dc2626" stroke="#ffffff" stroke-width="1.8"/>' +
+                        "</svg>"
+                    );
+                }
+                // bm：水準點（向上箭頭／標誌）
                 return (
                     '<svg width="' + s + '" height="' + s + '" viewBox="0 0 24 24" aria-hidden="true">' +
-                    '<path d="M12 3L20 13.5H15V21H9V13.5H4L12 3Z" ' +
-                    'fill="#d97706" stroke="#ffffff" stroke-width="1.7" stroke-linejoin="round"/>' +
+                    '<path d="M12 3L19.5 13H14.5V21H9.5V13H4.5L12 3Z" fill="#b91c1c" stroke="#ffffff" stroke-width="1.6" stroke-linejoin="round"/>' +
                     "</svg>"
                 );
             }
 
-            function createStationDivIcon(key, st) {
+            function createStationDivIcon(key) {
                 const size = 20;
                 return L.divIcon({
                     className: "stn-marker-icon",
-                    html: getStationSvg(key, size, st),
+                    html: getStationSvg(key, size),
                     iconSize: [size, size],
                     iconAnchor: [size / 2, size / 2],
                     popupAnchor: [0, -size / 2]
@@ -509,7 +547,7 @@
 
             LAYER_CONFIGS.forEach(function (cfg) {
                 const el = document.getElementById(cfg.legendId);
-                if (el) el.innerHTML = getStationSvg(cfg.key, 16, null);
+                if (el) el.innerHTML = getStationSvg(cfg.key, 16);
             });
 
             const statusEl = document.getElementById("status-msg");
@@ -605,16 +643,17 @@
                 })
             ]);
 
-            const layerGroups = {
-                bm: L.layerGroup(),
-                traverse: L.layerGroup(),
-                trig: L.layerGroup()
-            };
+            const layerGroups = {};
+            const stationsByLayer = {};
+            LAYER_CONFIGS.forEach(function (cfg) {
+                layerGroups[cfg.key] = L.layerGroup();
+                stationsByLayer[cfg.key] = [];
+            });
 
             const map = L.map("map", {
                 center: [22.3193, 114.1694],
                 zoom: 12,
-                layers: [googleStreet, layerGroups.bm, layerGroups.traverse, layerGroups.trig],
+                layers: [googleStreet].concat(LAYER_CONFIGS.map(function (c) { return layerGroups[c.key]; })),
                 zoomControl: false
             });
 
@@ -688,7 +727,6 @@
                     return {
                         layerKey: cfg.key,
                         layerLabel: cfg.label,
-                        color: cfg.color,
                         fillColor: cfg.fillColor,
                         code: code,
                         name: name,
@@ -706,7 +744,6 @@
                 }).filter(Boolean);
             }
 
-            const stationsByLayer = { bm: [], traverse: [], trig: [] };
             let highlightPopup = null;
 
             function buildStationPopupHtml(st) {
@@ -786,7 +823,7 @@
                         if (!bounds.contains([st.lat, st.lng])) continue;
 
                         const markerSt = L.marker([st.lat, st.lng], {
-                            icon: createStationDivIcon(cfg.key, st),
+                            icon: createStationDivIcon(cfg.key),
                             keyboard: false
                         });
 
@@ -815,10 +852,11 @@
                     return;
                 }
 
-                const all = []
-                    .concat(stationsByLayer.bm || [])
-                    .concat(stationsByLayer.traverse || [])
-                    .concat(stationsByLayer.trig || []);
+                const all = [];
+                LAYER_CONFIGS.forEach(function (cfg) {
+                    const arr = stationsByLayer[cfg.key] || [];
+                    for (let i = 0; i < arr.length; i++) all.push(arr[i]);
+                });
 
                 const matches = all.filter(function (st) {
                     const c = String(st.code || "").toLowerCase();
@@ -837,8 +875,7 @@
                     return;
                 }
 
-                const top = matches.slice(0, 12);
-                top.forEach(function (st) {
+                matches.slice(0, 12).forEach(function (st) {
                     const btn = document.createElement("button");
                     btn.type = "button";
                     btn.className = "find-item";
@@ -897,14 +934,10 @@
                             const list = normalizeStationList(data, cfg);
                             stationsByLayer[cfg.key] = list;
                             statEl.textContent = list.length + " 站";
-                            if (list.length === 0) {
-                                errs.push(cfg.label + "：解析後 0 筆");
-                            }
                         })
-                        .catch(function (err) {
+                        .catch(function () {
                             stationsByLayer[cfg.key] = [];
-                            statEl.textContent = "ERR";
-                            errs.push(cfg.label + "：" + (err && err.message ? err.message : "載入失敗"));
+                            statEl.textContent = "待上傳";
                         });
                 })).then(function () {
                     layerErrEl.textContent = errs.join("；");
@@ -927,14 +960,19 @@
                 new ResizeObserver(refreshMapSize).observe(document.getElementById("map"));
             }
 
+            const overlaysMap = {};
+            LAYER_CONFIGS.forEach(function (cfg) {
+                const overlayLabel =
+                    '<span class="station-legend"><span class="station-icon-wrap">' +
+                    getStationSvg(cfg.key, 15) +
+                    "</span>" + cfg.label + "</span>";
+                overlaysMap[overlayLabel] = layerGroups[cfg.key];
+            });
+
             L.control.zoom({ position: "bottomright" }).addTo(map);
             L.control.layers(
                 { "Google 街道": googleStreet, "Google 衛星": googleSatellite, "OSM": osmLayer, "地政總署": landsdLayer },
-                {
-                    '<span class="station-legend"><span class="station-dot" style="background:#d97706;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>水準點</span>': layerGroups.bm,
-                    '<span class="station-legend"><span class="station-dot" style="background:#16a34a;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>導線測量站</span>': layerGroups.traverse,
-                    '<span class="station-legend"><span class="station-dot" style="background:#dc2626;width:8px;height:8px;border-radius:50%;display:inline-block;"></span>三角網測站</span>': layerGroups.trig
-                },
+                overlaysMap,
                 { position: "topright" }
             ).addTo(map);
 
