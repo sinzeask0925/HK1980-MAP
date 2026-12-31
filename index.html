@@ -167,6 +167,7 @@
         .coord-value { font-weight: 700; color: #0056b3; font-family: monospace; text-align: right; }
         .measure-value { font-weight: 700; color: #c2410c; font-family: monospace; }
         .status { font-size: 11px; color: #b45309; min-height: 14px; }
+        .layer-err { font-size: 10px; color: #b91c1c; margin-top: 4px; line-height: 1.35; word-break: break-word; }
         .hint { font-size: 10px; color: #6b7280; line-height: 1.3; }
 
         .layer-stat-row {
@@ -264,6 +265,7 @@
                         <span class="station-legend"><span class="station-dot" style="background:#2563eb;"></span>三角網測站</span>
                         <span id="stat-trig" class="coord-value">--</span>
                     </div>
+                    <div id="layer-err-msg" class="layer-err"></div>
                 </div>
             </div>
 
@@ -303,10 +305,7 @@
                     path: "./data/bm_stations.json",
                     color: "#b45309",
                     fillColor: "#d97706",
-                    statId: "stat-bm",
-                    fallback: [
-                        { code: "BM-SAMPLE", name: "水準點示範", type: "水準點", e: 836000.0, n: 822000.0, rl: 12.345, url: DEFAULT_STATION_URL }
-                    ]
+                    statId: "stat-bm"
                 },
                 {
                     key: "traverse",
@@ -314,10 +313,7 @@
                     path: "./data/traverse_stations.json",
                     color: "#15803d",
                     fillColor: "#16a34a",
-                    statId: "stat-traverse",
-                    fallback: [
-                        { code: "TRV-SAMPLE", name: "導線測量站示範", type: "導線測量站", e: 835800.0, n: 820100.0, url: DEFAULT_STATION_URL }
-                    ]
+                    statId: "stat-traverse"
                 },
                 {
                     key: "trig",
@@ -325,14 +321,12 @@
                     path: "./data/trig_stations.json",
                     color: "#1d4ed8",
                     fillColor: "#2563eb",
-                    statId: "stat-trig",
-                    fallback: [
-                        { code: "TRIG-SAMPLE", name: "三角網測站示範", type: "三角網測站", e: 831500.0, n: 840500.0, url: DEFAULT_STATION_URL }
-                    ]
+                    statId: "stat-trig"
                 }
             ];
 
             const statusEl = document.getElementById("status-msg");
+            const layerErrEl = document.getElementById("layer-err-msg");
             const panelEl = document.getElementById("control-panel");
             const toggleBtn = document.getElementById("btn-toggle");
             const btnOpenBrowser = document.getElementById("btn-open-browser");
@@ -344,6 +338,17 @@
             const btnMeasure = document.getElementById("btn-measure");
             const btnClearMeasure = document.getElementById("btn-clear-measure");
 
+            function pickFirst(obj, keys) {
+                if (!obj || typeof obj !== "object") return undefined;
+                for (let i = 0; i < keys.length; i++) {
+                    const k = keys[i];
+                    if (Object.prototype.hasOwnProperty.call(obj, k) && obj[k] !== undefined && obj[k] !== null && obj[k] !== "") {
+                        return obj[k];
+                    }
+                }
+                return undefined;
+            }
+
             btnOpenBrowser.addEventListener("click", function () {
                 const url = window.location.href;
                 if (url.startsWith("http://") || url.startsWith("https://")) {
@@ -352,7 +357,7 @@
                 }
                 if (url.startsWith("content://") && /Android/i.test(navigator.userAgent)) {
                     const stripped = url.replace(/^content:\/\//i, "");
-                    const intentUrl = `intent://${stripped}#Intent;scheme=content;package=com.android.chrome;end`;
+                    const intentUrl = "intent://" + stripped + "#Intent;scheme=content;package=com.android.chrome;end";
                     window.location.href = intentUrl;
                     setTimeout(function () {
                         alert("若未自動跳轉，請在檔案管理員長按檔案 →「開啟方式」→ 揀 Chrome。");
@@ -441,16 +446,18 @@
                     items = raw.stations;
                 } else if (raw && Array.isArray(raw.data)) {
                     items = raw.data;
+                } else if (raw && Array.isArray(raw.records)) {
+                    items = raw.records;
                 }
 
                 return items.map(function (st, idx) {
                     if (!st || typeof st !== "object") return null;
 
-                    let e = toNum(st.Easting_m ?? st.easting_m ?? st.e ?? st.E ?? st.easting ?? st.x ?? st.X);
-                    let n = toNum(st.Northing_m ?? st.northing_m ?? st.n ?? st.N ?? st.northing ?? st.y ?? st.Y);
-                    let lat = toNum(st.lat ?? st.latitude);
-                    let lng = toNum(st.lng ?? st.lon ?? st.longitude);
-                    const rl = toNum(st.HKPD_m ?? st.hkpd_m ?? st.rl ?? st.RL ?? st.mpd ?? st.mPD ?? st.elevation ?? st.elev ?? st.h ?? st.height);
+                    let e = toNum(pickFirst(st, ["Easting_m", "easting_m", "e", "E", "easting", "Easting", "x", "X", "HK_E", "hk_e"]));
+                    let n = toNum(pickFirst(st, ["Northing_m", "northing_m", "n", "N", "northing", "Northing", "y", "Y", "HK_N", "hk_n"]));
+                    let lat = toNum(pickFirst(st, ["lat", "latitude", "Lat"]));
+                    let lng = toNum(pickFirst(st, ["lng", "lon", "longitude", "Lng"]));
+                    const rl = toNum(pickFirst(st, ["HKPD_m", "hkpd_m", "rl", "RL", "mpd", "mPD", "elevation", "elev", "h", "height", "HEIGHT_m", "height_m"]));
 
                     if (Array.isArray(st._coords) && st._coords.length >= 2) {
                         const c0 = toNum(st._coords[0]);
@@ -478,24 +485,24 @@
 
                     if (isNaN(lat) || isNaN(lng)) return null;
 
-                    const rawCode = st.STN_NO ?? st.code ?? st.station_id ?? st.station ?? st.id ?? `${cfg.label}-${idx + 1}`;
+                    const rawCode = pickFirst(st, ["STN_NO", "stn_no", "code", "station_id", "station", "id"]) || (cfg.label + "-" + (idx + 1));
                     const code = String(rawCode).replace(/\.0$/, "");
-                    const name = st.LOCALITY || st.locality || st.name || "";
+                    const name = pickFirst(st, ["LOCALITY", "locality", "name"]) || "";
 
                     return {
                         layerKey: cfg.key,
                         code: code,
                         name: name,
-                        type: st.type || cfg.label,
-                        monuType: st.MONU_TYPE || "",
-                        claAcurcy: st.CLA_ACURCY || "",
-                        levAcurcy: st.LEV_ACURCY || "",
+                        type: pickFirst(st, ["type"]) || cfg.label,
+                        monuType: pickFirst(st, ["MONU_TYPE", "monu_type"]) || "",
+                        claAcurcy: pickFirst(st, ["CLA_ACURCY", "cla_acurcy"]) || "",
+                        levAcurcy: pickFirst(st, ["LEV_ACURCY", "lev_acurcy"]) || "",
                         e: e,
                         n: n,
                         rl: isNaN(rl) ? null : rl,
                         lat: lat,
                         lng: lng,
-                        url: st.url || DEFAULT_STATION_URL
+                        url: pickFirst(st, ["url"]) || DEFAULT_STATION_URL
                     };
                 }).filter(Boolean);
             }
@@ -519,8 +526,9 @@
 
                         const eStr = isNaN(st.e) ? "--" : Number(st.e).toFixed(3);
                         const nStr = isNaN(st.n) ? "--" : Number(st.n).toFixed(3);
-                        const rlHtml = st.rl !== null ? `平水 (HKPD)：<code>${st.rl.toFixed(4)} m</code><br>` : "";
-                        const extraHtml = [st.monuType, st.claAcurcy, st.levAcurcy].filter(Boolean).join(" / ");
+                        const rlHtml = st.rl !== null ? "平水 (HKPD)：<code>" + st.rl.toFixed(4) + " m</code><br>" : "";
+                        const extraParts = [st.monuType, st.claAcurcy, st.levAcurcy].filter(Boolean);
+                        const extraHtml = extraParts.length ? "（" + escapeHtml(extraParts.join(" / ")) + "）" : "";
                         const targetUrl = (st.url && /^https?:\/\//i.test(st.url)) ? st.url : DEFAULT_STATION_URL;
 
                         const markerSt = L.circleMarker([st.lat, st.lng], {
@@ -532,19 +540,18 @@
                             weight: 2
                         });
 
-                        const popupHtml = `
-                            <div style="font-size:12px;line-height:1.45;min-width:185px;">
-                                <b>${escapeHtml(st.code)}</b> — ${escapeHtml(st.name || "")}<br>
-                                類別：${escapeHtml(st.type || cfg.label)}${extraHtml ? `（${escapeHtml(extraHtml)}）` : ""}<br>
-                                E: <code>${eStr}</code> / N: <code>${nStr}</code><br>
-                                ${rlHtml}
-                                <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
-                                    <button type="button" class="use-station-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">填入查詢</button>
-                                    <button type="button" class="copy-code-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">複製點號</button>
-                                    <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" style="padding:3px 6px;font-size:11px;background:${cfg.color};color:#fff;text-decoration:none;border-radius:3px;">開測量站網頁</a>
-                                </div>
-                            </div>
-                        `;
+                        const popupHtml =
+                            '<div style="font-size:12px;line-height:1.45;min-width:185px;">' +
+                                "<b>" + escapeHtml(st.code) + "</b> — " + escapeHtml(st.name || "") + "<br>" +
+                                "類別：" + escapeHtml(st.type || cfg.label) + extraHtml + "<br>" +
+                                "E: <code>" + eStr + "</code> / N: <code>" + nStr + "</code><br>" +
+                                rlHtml +
+                                '<div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">' +
+                                    '<button type="button" class="use-station-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">填入查詢</button>' +
+                                    '<button type="button" class="copy-code-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">複製點號</button>' +
+                                    '<a href="' + escapeHtml(targetUrl) + '" target="_blank" rel="noopener noreferrer" style="padding:3px 6px;font-size:11px;background:' + cfg.color + ';color:#fff;text-decoration:none;border-radius:3px;">開測量站網頁</a>' +
+                                "</div>" +
+                            "</div>";
 
                         markerSt.bindPopup(popupHtml);
                         markerSt.on("popupopen", function (ev) {
@@ -563,7 +570,7 @@
                                 copyBtn.addEventListener("click", function () {
                                     const codeText = String(st.code || "");
                                     if (navigator.clipboard && navigator.clipboard.writeText) {
-                                        navigator.clipboard.writeText(codeText).then(() => alert("已複製點號：" + codeText));
+                                        navigator.clipboard.writeText(codeText).then(function () { alert("已複製點號：" + codeText); });
                                     } else {
                                         prompt("請手動複製點號：", codeText);
                                     }
@@ -577,32 +584,41 @@
                 });
 
                 if (!zoomOk) {
-                    statusEl.textContent = `放大至 Z${MIN_STATION_ZOOM} 顯示控制站`;
+                    statusEl.textContent = "放大至 Z" + MIN_STATION_ZOOM + " 顯示控制站";
                 } else {
-                    statusEl.textContent = totalShown ? `畫面顯示 ${totalShown} 個控制站` : "";
+                    statusEl.textContent = totalShown ? ("畫面顯示 " + totalShown + " 個控制站") : "";
                 }
             }
 
             function loadAllStationLayers() {
+                const errs = [];
+                layerErrEl.textContent = "";
                 Promise.all(LAYER_CONFIGS.map(function (cfg) {
                     const statEl = document.getElementById(cfg.statId);
                     statEl.textContent = "載入中...";
-                    return fetch(`${cfg.path}?v=${Date.now()}`)
+                    return fetch(cfg.path + "?v=" + Date.now())
                         .then(function (r) {
-                            if (!r.ok) throw new Error(r.status);
-                            return r.json();
+                            if (!r.ok) throw new Error("HTTP " + r.status);
+                            return r.text();
                         })
-                        .then(function (data) {
+                        .then(function (txt) {
+                            const data = JSON.parse(txt);
                             const list = normalizeStationList(data, cfg);
                             stationsByLayer[cfg.key] = list;
-                            statEl.textContent = `${list.length} 站`;
+                            statEl.textContent = list.length + " 站";
+                            if (list.length === 0) {
+                                errs.push(cfg.label + "：解析後 0 筆（請檢查座標欄位）");
+                            }
                         })
-                        .catch(function () {
-                            const fb = normalizeStationList(cfg.fallback, cfg);
-                            stationsByLayer[cfg.key] = fb;
-                            statEl.textContent = "示範/缺檔";
+                        .catch(function (err) {
+                            stationsByLayer[cfg.key] = [];
+                            statEl.textContent = "ERR";
+                            errs.push(cfg.label + "：" + (err && err.message ? err.message : "載入失敗"));
                         });
-                })).then(renderStationsInView);
+                })).then(function () {
+                    layerErrEl.textContent = errs.join("；");
+                    renderStationsInView();
+                });
             }
 
             loadAllStationLayers();
@@ -641,14 +657,14 @@
                 const elevEl = document.getElementById("elev-m");
                 elevEl.textContent = "查詢中...";
                 try {
-                    const res = await fetch(`https://api.open-meteo.com/v1/elevation?latitude=${lat.toFixed(6)}&longitude=${lng.toFixed(6)}`);
+                    const res = await fetch("https://api.open-meteo.com/v1/elevation?latitude=" + lat.toFixed(6) + "&longitude=" + lng.toFixed(6));
                     if (!res.ok) throw new Error();
                     const data = await res.json();
                     if (data && Array.isArray(data.elevation) && typeof data.elevation[0] === "number") {
-                        const elevText = `${data.elevation[0].toFixed(1)} m`;
+                        const elevText = data.elevation[0].toFixed(1) + " m";
                         elevEl.textContent = elevText;
                         if (marker) {
-                            marker.setPopupContent(`<b>HK1980</b><br>E: ${eStr}<br>N: ${nStr}<br>高度: ~${elevText}`);
+                            marker.setPopupContent("<b>HK1980</b><br>E: " + eStr + "<br>N: " + nStr + "<br>高度: ~" + elevText);
                         }
                     } else {
                         elevEl.textContent = "無數據";
@@ -658,7 +674,7 @@
                 }
             }
 
-            function updateLocation(lat, lng, easting, northing, flyTo = false) {
+            function updateLocation(lat, lng, easting, northing, flyTo) {
                 const eStr = Number(easting).toFixed(3);
                 const nStr = Number(northing).toFixed(3);
                 const latStr = Number(lat).toFixed(6);
@@ -674,17 +690,17 @@
                 if (marker) marker.setLatLng([lat, lng]);
                 else marker = L.marker([lat, lng]).addTo(map);
 
-                marker.bindPopup(`<b>HK1980</b><br>E: ${eStr}<br>N: ${nStr}<br>高度: 查詢中...`).openPopup();
+                marker.bindPopup("<b>HK1980</b><br>E: " + eStr + "<br>N: " + nStr + "<br>高度: 查詢中...").openPopup();
                 if (flyTo) map.flyTo([lat, lng], 16);
                 fetchElevation(lat, lng, eStr, nStr);
             }
 
             function formatDistance(meters) {
-                return meters >= 1000 ? `${(meters / 1000).toFixed(3)} km` : `${meters.toFixed(2)} m`;
+                return meters >= 1000 ? (meters / 1000).toFixed(3) + " km" : meters.toFixed(2) + " m";
             }
 
             function addMeasurePoint(lat, lng, easting, northing) {
-                measurePoints.push({ lat, lng, e: easting, n: northing });
+                measurePoints.push({ lat: lat, lng: lng, e: easting, n: northing });
                 measureLine.addLatLng([lat, lng]);
                 L.circleMarker([lat, lng], { radius: 5, color: "#dc2626", fillColor: "#fff", fillOpacity: 1, weight: 2 }).addTo(measureLayer);
 
@@ -738,9 +754,9 @@
                 const e = document.getElementById("hk-e").textContent;
                 const n = document.getElementById("hk-n").textContent;
                 if (e === "--" || n === "--") return alert("請先點擊地圖或查詢坐標！");
-                const text = `${e}, ${n}`;
+                const text = e + ", " + n;
                 if (navigator.clipboard && navigator.clipboard.writeText) {
-                    navigator.clipboard.writeText(text).then(() => alert("已複製: " + text)).catch(() => prompt("請手動複製：", text));
+                    navigator.clipboard.writeText(text).then(function () { alert("已複製: " + text); }).catch(function () { prompt("請手動複製：", text); });
                 } else {
                     prompt("請手動複製：", text);
                 }
