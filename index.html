@@ -85,9 +85,7 @@
             display: none;
         }
 
-        .search-box {
-            margin-bottom: 8px;
-        }
+        .search-box { margin-bottom: 8px; }
         .input-group {
             display: flex;
             align-items: center;
@@ -110,11 +108,7 @@
             font-size: 12px;
             font-family: monospace;
         }
-        .btn-row {
-            display: flex;
-            gap: 5px;
-            margin-top: 5px;
-        }
+        .btn-row { display: flex; gap: 5px; margin-top: 5px; }
         .btn-row button {
             flex: 1;
             padding: 5px 6px;
@@ -135,14 +129,8 @@
             margin-bottom: 6px;
             font-size: 11px;
         }
-        .result-box {
-            background: #f8fafc;
-            border: 1px solid #dbe4ee;
-        }
-        .measure-box {
-            background: #fff7ed;
-            border: 1px solid #fed7aa;
-        }
+        .result-box { background: #f8fafc; border: 1px solid #dbe4ee; }
+        .measure-box { background: #fff7ed; border: 1px solid #fed7aa; }
         .section-header {
             display: flex;
             align-items: center;
@@ -152,12 +140,8 @@
             color: #334155;
             margin-bottom: 5px;
         }
-        .section-box.collapsed .section-header {
-            margin-bottom: 0;
-        }
-        .section-box.collapsed .section-body {
-            display: none;
-        }
+        .section-box.collapsed .section-header { margin-bottom: 0; }
+        .section-box.collapsed .section-body { display: none; }
         .mini-toggle {
             padding: 1px 6px;
             font-size: 10px;
@@ -169,11 +153,7 @@
             font-weight: 700;
         }
 
-        .coord-grid {
-            display: grid;
-            grid-template-columns: 1fr 1fr;
-            gap: 4px 8px;
-        }
+        .coord-grid { display: grid; grid-template-columns: 1fr 1fr; gap: 4px 8px; }
         .coord-row {
             display: flex;
             justify-content: space-between;
@@ -182,61 +162,32 @@
             color: #4b5563;
             white-space: nowrap;
         }
-        .coord-row.full {
-            grid-column: 1 / -1;
-        }
-        .coord-value {
-            font-weight: 700;
-            color: #0056b3;
-            font-family: monospace;
-            text-align: right;
-        }
-        .measure-value {
-            font-weight: 700;
-            color: #c2410c;
-            font-family: monospace;
-        }
-        .status {
-            font-size: 11px;
-            color: #b45309;
-            min-height: 14px;
-        }
-        .hint {
-            font-size: 10px;
-            color: #6b7280;
-            line-height: 1.3;
+        .coord-row.full { grid-column: 1 / -1; }
+        .coord-value { font-weight: 700; color: #0056b3; font-family: monospace; text-align: right; }
+        .measure-value { font-weight: 700; color: #c2410c; font-family: monospace; }
+        .status { font-size: 11px; color: #b45309; min-height: 14px; }
+        .hint { font-size: 10px; color: #6b7280; line-height: 1.3; }
+
+        .station-legend { display: inline-flex; align-items: center; gap: 4px; font-size: 11px; }
+        .station-dot {
+            width: 9px; height: 9px; border-radius: 50%;
+            background: #0f766e; border: 2px solid #ffffff;
+            box-shadow: 0 0 0 1px #0f766e; display: inline-block;
         }
 
-        .leaflet-control-layers {
-            font-size: 11px;
-        }
-        .leaflet-control-layers-toggle {
-            width: 32px !important;
-            height: 32px !important;
-        }
+        .leaflet-control-layers { font-size: 11px; }
+        .leaflet-control-layers-toggle { width: 32px !important; height: 32px !important; }
 
         @media (max-width: 600px) {
             .control-panel {
-                top: 8px;
-                left: 8px;
-                width: calc(100vw - 62px);
-                max-width: calc(100vw - 62px);
-                max-height: 48dvh;
-                padding: 8px 10px;
+                top: 8px; left: 8px;
+                width: calc(100vw - 62px); max-width: calc(100vw - 62px);
+                max-height: 48dvh; padding: 8px 10px;
             }
-            .control-panel.collapsed {
-                max-width: calc(100vw - 62px);
-                padding: 5px 9px;
-            }
-            .control-panel h3 {
-                font-size: 13px;
-            }
-            .coord-grid {
-                grid-template-columns: 1fr;
-            }
-            .hint {
-                display: none;
-            }
+            .control-panel.collapsed { max-width: calc(100vw - 62px); padding: 5px 9px; }
+            .control-panel h3 { font-size: 13px; }
+            .coord-grid { grid-template-columns: 1fr; }
+            .hint { display: none; }
         }
     </style>
 </head>
@@ -302,7 +253,7 @@
             </div>
 
             <div id="status-msg" class="status"></div>
-            <div class="hint">點地圖查 E/N 與估算高度；開測量尺可量平面距離（非 HKPD）。</div>
+            <div class="hint">可放 ./stations.json 載入全港控制站；放大至 Z14 顯示標記。</div>
         </div>
     </div>
 
@@ -313,6 +264,28 @@
 
     <script>
         (function () {
+            const DEFAULT_STATION_URL = "https://www.geodetic.gov.hk/tc/gi/search.asp";
+            const MIN_STATION_ZOOM = 14;
+
+            const FALLBACK_STATIONS = [
+                {
+                    code: "SAMPLE-01",
+                    name: "控制站示範點（九龍塘附近）",
+                    type: "三角網／導線控制站",
+                    e: 836000.0,
+                    n: 822000.0,
+                    url: DEFAULT_STATION_URL
+                },
+                {
+                    code: "SAMPLE-02",
+                    name: "控制站示範點（新界北參考）",
+                    type: "大地控制站",
+                    e: 831500.0,
+                    n: 840500.0,
+                    url: DEFAULT_STATION_URL
+                }
+            ];
+
             const statusEl = document.getElementById("status-msg");
             const panelEl = document.getElementById("control-panel");
             const toggleBtn = document.getElementById("btn-toggle");
@@ -324,7 +297,6 @@
             const btnMeasure = document.getElementById("btn-measure");
             const btnClearMeasure = document.getElementById("btn-clear-measure");
 
-            // 開瀏覽器按鈕
             btnOpenBrowser.addEventListener("click", function () {
                 const url = window.location.href;
                 if (url.startsWith("http://") || url.startsWith("https://")) {
@@ -336,23 +308,21 @@
                     const intentUrl = `intent://${stripped}#Intent;scheme=content;package=com.android.chrome;end`;
                     window.location.href = intentUrl;
                     setTimeout(function () {
-                        alert("若未自動跳轉，請在檔案管理員長按 MAP1980.html →「開啟方式」→ 揀 Chrome。");
+                        alert("若未自動跳轉，請在檔案管理員長按檔案 →「開啟方式」→ 揀 Chrome。");
                     }, 600);
                     return;
                 }
-                alert("本機檔案（file://／內置檢視器）受限未能直接跳轉，請改用 Chrome 開啟此檔案。");
+                alert("本機檔案受限未能直接跳轉，請改用 Chrome 開啟此檔案。");
             });
 
             toggleBtn.addEventListener("click", function () {
                 const isCollapsed = panelEl.classList.toggle("collapsed");
                 toggleBtn.textContent = isCollapsed ? "展開" : "收起";
             });
-
             btnToggleResult.addEventListener("click", function () {
                 const isCollapsed = resultSection.classList.toggle("collapsed");
                 btnToggleResult.textContent = isCollapsed ? "打開" : "收起";
             });
-
             btnToggleMeasure.addEventListener("click", function () {
                 const isCollapsed = measureSection.classList.toggle("collapsed");
                 btnToggleMeasure.textContent = isCollapsed ? "打開" : "收起";
@@ -386,6 +356,9 @@
                 })
             ]);
 
+            const canvasRenderer = L.canvas({ padding: 0.3 });
+            const controlStationsLayer = L.layerGroup();
+
             const map = L.map("map", {
                 center: [22.3193, 114.1694],
                 zoom: 12,
@@ -393,7 +366,99 @@
                 zoomControl: false
             });
 
-            // 針對 Galaxy Z Fold 等摺疊屏切換內外螢幕時強制重算地圖尺寸
+            function escapeHtml(s) {
+                return String(s || "").replace(/[&<>"']/g, function (c) {
+                    return ({ "&": "&amp;", "<": "&lt;", ">": "&gt;", '"': "&quot;", "'": "&#39;" })[c];
+                });
+            }
+
+            let allStations = [];
+            function renderStationsInView() {
+                controlStationsLayer.clearLayers();
+                if (!map.hasLayer(controlStationsLayer)) return;
+                if (map.getZoom() < MIN_STATION_ZOOM) {
+                    statusEl.textContent = `放大至 Z${MIN_STATION_ZOOM} 顯示控制站`;
+                    return;
+                }
+                const bounds = map.getBounds().pad(0.15);
+                let shown = 0;
+                for (let i = 0; i < allStations.length; i++) {
+                    const st = allStations[i];
+                    if (typeof st.lat !== "number" || typeof st.lng !== "number") continue;
+                    if (!bounds.contains([st.lat, st.lng])) continue;
+
+                    const eStr = Number(st.e).toFixed(3);
+                    const nStr = Number(st.n).toFixed(3);
+                    const targetUrl = (st.url && /^https?:\/\//i.test(st.url)) ? st.url : DEFAULT_STATION_URL;
+
+                    const markerSt = L.circleMarker([st.lat, st.lng], {
+                        renderer: canvasRenderer,
+                        radius: 6,
+                        color: "#0f766e",
+                        fillColor: "#14b8a6",
+                        fillOpacity: 0.9,
+                        weight: 2
+                    });
+                    const popupHtml = `
+                        <div style="font-size:12px;line-height:1.45;min-width:170px;">
+                            <b>${escapeHtml(st.code)}</b> — ${escapeHtml(st.name || "")}<br>
+                            類別：${escapeHtml(st.type || "控制站")}<br>
+                            E: <code>${eStr}</code> / N: <code>${nStr}</code><br>
+                            <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
+                                <button type="button" class="use-station-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">填入查詢</button>
+                                <button type="button" class="copy-code-btn" style="padding:3px 6px;font-size:11px;cursor:pointer;">複製點號</button>
+                                <a href="${escapeHtml(targetUrl)}" target="_blank" rel="noopener noreferrer" style="padding:3px 6px;font-size:11px;background:#0f766e;color:#fff;text-decoration:none;border-radius:3px;">開測量站網頁</a>
+                            </div>
+                        </div>
+                    `;
+                    markerSt.bindPopup(popupHtml);
+                    markerSt.on("popupopen", function (ev) {
+                        const el = ev.popup.getElement();
+                        if (!el) return;
+                        const useBtn = el.querySelector(".use-station-btn");
+                        const copyBtn = el.querySelector(".copy-code-btn");
+                        if (useBtn) {
+                            useBtn.addEventListener("click", function () {
+                                panelEl.classList.remove("collapsed");
+                                toggleBtn.textContent = "收起";
+                                updateLocation(st.lat, st.lng, st.e, st.n, true);
+                            });
+                        }
+                        if (copyBtn) {
+                            copyBtn.addEventListener("click", function () {
+                                const codeText = String(st.code || "");
+                                if (navigator.clipboard && navigator.clipboard.writeText) {
+                                    navigator.clipboard.writeText(codeText).then(() => alert("已複製點號：" + codeText));
+                                } else {
+                                    prompt("請手動複製點號：", codeText);
+                                }
+                            });
+                        }
+                    });
+                    markerSt.addTo(controlStationsLayer);
+                    shown++;
+                }
+                statusEl.textContent = shown ? `畫面顯示 ${shown} 個控制站` : "";
+            }
+
+            function loadStations(list) {
+                allStations = (Array.isArray(list) ? list : []).map(function (st) {
+                    const e = Number(st.e);
+                    const n = Number(st.n);
+                    if (isNaN(e) || isNaN(n)) return null;
+                    const wgs = proj4("EPSG:2326", "EPSG:4326", [e, n]);
+                    return { code: st.code, name: st.name, type: st.type, e: e, n: n, lat: wgs[1], lng: wgs[0], url: st.url };
+                }).filter(Boolean);
+                renderStationsInView();
+            }
+
+            fetch("./stations.json")
+                .then(function (r) { if (!r.ok) throw new Error(); return r.json(); })
+                .then(function (data) { loadStations(data); })
+                .catch(function () { loadStations(FALLBACK_STATIONS); });
+
+            map.on("moveend overlayadd overlayremove", renderStationsInView);
+
             function refreshMapSize() {
                 setTimeout(function () { map.invalidateSize(true); }, 100);
                 setTimeout(function () { map.invalidateSize(true); }, 400);
@@ -408,7 +473,7 @@
             L.control.zoom({ position: "bottomright" }).addTo(map);
             L.control.layers(
                 { "Google 街道": googleStreet, "Google 衛星": googleSatellite, "OSM": osmLayer, "地政總署": landsdLayer },
-                null,
+                { '<span class="station-legend"><span class="station-dot"></span>測量控制站</span>': controlStationsLayer },
                 { position: "topright" }
             ).addTo(map);
 
