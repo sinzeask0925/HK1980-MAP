@@ -20,9 +20,7 @@
       --ok: #22c55e;
     }
 
-    * {
-      box-sizing: border-box;
-    }
+    * { box-sizing: border-box; }
 
     html, body {
       margin: 0;
@@ -35,13 +33,8 @@
       color: var(--text-main);
     }
 
-    #map {
-      position: absolute;
-      inset: 0;
-      z-index: 1;
-    }
+    #map { position: absolute; inset: 0; z-index: 1; }
 
-    /* 頂部工具列 */
     .topbar {
       position: fixed;
       top: 12px;
@@ -64,40 +57,21 @@
       pointer-events: auto;
     }
 
-    .brand-card {
+    .brand-card, .toolbar-card {
       background: var(--bg-panel);
       border: 1px solid var(--border);
       border-radius: 10px;
-      padding: 8px 14px;
       backdrop-filter: blur(10px);
       box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
       display: flex;
       align-items: center;
-      gap: 10px;
+      gap: 8px;
     }
 
-    .brand-title {
-      font-size: 14px;
-      font-weight: 700;
-      letter-spacing: 0.3px;
-    }
-
-    .brand-sub {
-      font-size: 11px;
-      color: var(--text-muted);
-    }
-
-    .toolbar-card {
-      background: var(--bg-panel);
-      border: 1px solid var(--border);
-      border-radius: 10px;
-      padding: 6px 10px;
-      backdrop-filter: blur(10px);
-      box-shadow: 0 8px 24px rgba(0, 0, 0, 0.35);
-      display: flex;
-      align-items: center;
-      gap: 6px;
-    }
+    .brand-card { padding: 8px 14px; }
+    .toolbar-card { padding: 6px 10px; }
+    .brand-title { font-size: 14px; font-weight: 700; letter-spacing: 0.3px; }
+    .brand-sub { font-size: 11px; color: var(--text-muted); }
 
     input[type="text"], select {
       background: var(--bg-card);
@@ -109,9 +83,7 @@
       outline: none;
     }
 
-    input[type="text"]:focus, select:focus {
-      border-color: var(--accent);
-    }
+    input[type="text"]:focus, select:focus { border-color: var(--accent); }
 
     button {
       background: var(--bg-card);
@@ -125,21 +97,10 @@
       transition: background 0.15s ease, border-color 0.15s ease;
     }
 
-    button:hover {
-      background: rgba(56, 189, 248, 0.18);
-      border-color: var(--accent);
-    }
+    button:hover { background: rgba(56, 189, 248, 0.18); border-color: var(--accent); }
+    button.primary { background: #0284c7; border-color: #38bdf8; }
+    button.primary:hover { background: #0369a1; }
 
-    button.primary {
-      background: #0284c7;
-      border-color: #38bdf8;
-    }
-
-    button.primary:hover {
-      background: #0369a1;
-    }
-
-    /* 左側圖層與篩選面板 */
     .sidebar {
       position: fixed;
       top: 72px;
@@ -158,14 +119,8 @@
       transition: transform 0.22s ease;
     }
 
-    .sidebar.collapsed {
-      transform: translateX(-330px);
-    }
-
-    .sidebar-section {
-      padding: 12px 14px;
-      border-bottom: 1px solid var(--border);
-    }
+    .sidebar.collapsed { transform: translateX(-330px); }
+    .sidebar-section { padding: 12px 14px; border-bottom: 1px solid var(--border); }
 
     .section-title {
       font-size: 12px;
@@ -191,21 +146,9 @@
       cursor: pointer;
     }
 
-    .layer-item:last-child {
-      margin-bottom: 0;
-    }
-
-    .layer-item:hover {
-      border-color: var(--border);
-    }
-
-    .layer-left {
-      display: flex;
-      align-items: center;
-      gap: 8px;
-      font-size: 13px;
-      font-weight: 600;
-    }
+    .layer-item:last-child { margin-bottom: 0; }
+    .layer-item:hover { border-color: var(--border); }
+    .layer-left { display: flex; align-items: center; gap: 8px; font-size: 13px; font-weight: 600; }
 
     .dot {
       width: 11px;
@@ -224,11 +167,7 @@
       font-variant-numeric: tabular-nums;
     }
 
-    .result-list {
-      flex: 1;
-      overflow-y: auto;
-      padding: 8px 12px;
-    }
+    .result-list { flex: 1; overflow-y: auto; padding: 8px 12px; }
 
     .result-item {
       padding: 8px 10px;
@@ -239,24 +178,10 @@
       cursor: pointer;
     }
 
-    .result-item:hover {
-      border-color: var(--accent);
-      background: rgba(56, 189, 248, 0.12);
-    }
+    .result-item:hover { border-color: var(--accent); background: rgba(56, 189, 248, 0.12); }
+    .result-name { font-size: 13px; font-weight: 700; }
+    .result-meta { font-size: 11px; color: var(--text-muted); margin-top: 2px; font-variant-numeric: tabular-nums; }
 
-    .result-name {
-      font-size: 13px;
-      font-weight: 700;
-    }
-
-    .result-meta {
-      font-size: 11px;
-      color: var(--text-muted);
-      margin-top: 2px;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 右側站點詳情面板 */
     .inspector {
       position: fixed;
       top: 72px;
@@ -274,29 +199,11 @@
       display: none;
     }
 
-    .inspector.open {
-      display: block;
-    }
+    .inspector.open { display: block; }
+    .kv-grid { display: grid; grid-template-columns: 95px 1fr; gap: 6px 8px; font-size: 12px; margin: 10px 0; }
+    .kv-key { color: var(--text-muted); }
+    .kv-val { color: var(--text-main); word-break: break-word; font-variant-numeric: tabular-nums; }
 
-    .kv-grid {
-      display: grid;
-      grid-template-columns: 95px 1fr;
-      gap: 6px 8px;
-      font-size: 12px;
-      margin: 10px 0;
-    }
-
-    .kv-key {
-      color: var(--text-muted);
-    }
-
-    .kv-val {
-      color: var(--text-main);
-      word-break: break-word;
-      font-variant-numeric: tabular-nums;
-    }
-
-    /* 底部座標與狀態列 */
     .statusbar {
       position: fixed;
       right: 12px;
@@ -333,26 +240,14 @@
     }
 
     @media (max-width: 768px) {
-      .sidebar {
-        width: calc(100vw - 24px);
-        max-height: 44vh;
-        top: auto;
-        bottom: 58px;
-      }
-      .inspector {
-        width: calc(100vw - 24px);
-        left: 12px;
-        right: 12px;
-        top: 116px;
-        max-height: 45vh;
-      }
+      .sidebar { width: calc(100vw - 24px); max-height: 44vh; top: auto; bottom: 58px; }
+      .inspector { width: calc(100vw - 24px); left: 12px; right: 12px; top: 116px; max-height: 45vh; }
     }
   </style>
 </head>
 <body>
   <div id="map"></div>
 
-  <!-- 頂部工具列 -->
   <header class="topbar">
     <div class="topbar-group">
       <div class="brand-card">
@@ -371,17 +266,15 @@
     <div class="topbar-group">
       <div class="toolbar-card">
         <select id="basemapSelect" title="切換底圖">
-          <option value="osm">OpenStreetMap</option>
-          <option value="cartoLight">CartoDB 淺色</option>
-          <option value="cartoDark">CartoDB 深色</option>
-          <option value="esriSat">Esri 衛星影像</option>
+          <option value="googleRoadmap">Google 地圖（街道）</option>
+          <option value="googleHybrid">Google 地圖（混合）</option>
+          <option value="esriSat" selected>Esri 衛星影像</option>
         </select>
         <button id="btnExportGeoJson" type="button">匯出 GeoJSON</button>
       </div>
     </div>
   </header>
 
-  <!-- 左側圖層控制與搜尋清單 -->
   <aside id="sidebar" class="sidebar">
     <div class="sidebar-section">
       <div class="section-title">
@@ -441,7 +334,6 @@
     </div>
   </aside>
 
-  <!-- 右側控制點詳情面板 -->
   <section id="inspector" class="inspector" aria-label="控制點詳情">
     <div style="display: flex; justify-content: space-between; align-items: center; gap: 8px;">
       <strong id="inspTitle" style="font-size: 15px;">測站詳情</strong>
@@ -472,7 +364,6 @@
     <div id="inspProps" class="kv-grid"></div>
   </section>
 
-  <!-- 底部狀態列 -->
   <footer class="statusbar">
     <span id="loadStatus">狀態：初始化中</span>
     <span id="cursorHK">HK1980: E -, N -</span>
@@ -482,14 +373,13 @@
   <script src="https://unpkg.com/leaflet@1.9.4/dist/leaflet.js"></script>
   <script src="https://unpkg.com/proj4@2.11.0/dist/proj4.js"></script>
   <script>
-    // 香港 1980 網格坐標 (EPSG:2326) 定義
     const EPSG_2326 = '+proj=tmerc +lat_0=22.31213333333334 +lon_0=114.1785555555556 +k=1 +x_0=836694.05 +y_0=819069.8 +ellps=intl +towgs84=-162.619,-276.959,-161.764,0.067753,-2.24365,-1.15883,-1.09425 +units=m +no_defs';
 
     const LAYER_DEFS = [
       {
         key: 'BM',
         label: '水準點',
-        path: './數據/bm_stations.json',
+        candidates: ['./數據/bm_stations.json', './data/bm_stations.json', './bm_stations.json'],
         color: '#d97706',
         toggleId: 'toggleBM',
         countId: 'countBM'
@@ -497,7 +387,7 @@
       {
         key: 'TRAVERSE',
         label: '導線測量站',
-        path: './數據/traverse_stations.json',
+        candidates: ['./數據/traverse_stations.json', './data/traverse_stations.json', './traverse_stations.json'],
         color: '#16a34a',
         toggleId: 'toggleTraverse',
         countId: 'countTraverse'
@@ -505,7 +395,7 @@
       {
         key: 'TRIG',
         label: '三角網測站',
-        path: './數據/trig_stations.json',
+        candidates: ['./數據/trig_stations.json', './data/trig_stations.json', './trig_stations.json'],
         color: '#2563eb',
         toggleId: 'toggleTrig',
         countId: 'countTrig'
@@ -513,17 +403,13 @@
     ];
 
     const BASEMAPS = {
-      osm: L.tileLayer('https://{s}.tile.openstreetmap.org/{z}/{x}/{y}.png', {
-        maxZoom: 19,
-        attribution: '&copy; OpenStreetMap'
+      googleRoadmap: L.tileLayer('https://mt1.google.com/vt/lyrs=m&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        attribution: '&copy; Google Maps'
       }),
-      cartoLight: L.tileLayer('https://{s}.basemaps.cartocdn.com/light_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        attribution: '&copy; CARTO'
-      }),
-      cartoDark: L.tileLayer('https://{s}.basemaps.cartocdn.com/dark_all/{z}/{x}/{y}{r}.png', {
-        maxZoom: 19,
-        attribution: '&copy; CARTO'
+      googleHybrid: L.tileLayer('https://mt1.google.com/vt/lyrs=y&x={x}&y={y}&z={z}', {
+        maxZoom: 20,
+        attribution: '&copy; Google Maps'
       }),
       esriSat: L.tileLayer('https://server.arcgisonline.com/ArcGIS/rest/services/World_Imagery/MapServer/tile/{z}/{y}/{x}', {
         maxZoom: 19,
@@ -534,7 +420,7 @@
     const map = L.map('map', {
       center: [22.3193, 114.1694],
       zoom: 11,
-      layers: [BASEMAPS.osm]
+      layers: [BASEMAPS.esriSat]
     });
 
     const layerGroups = {
@@ -546,7 +432,7 @@
     const markerIndex = new Map();
     let allRecords = [];
     let selectedRecord = null;
-    let activeBaseLayer = BASEMAPS.osm;
+    let activeBaseLayer = BASEMAPS.esriSat;
 
     function logMsg(msg, isError = false) {
       const box = document.getElementById('logBox');
@@ -583,20 +469,11 @@
     }
 
     function extractStationName(props, fallbackIndex) {
-      return (
-        props.station_id ||
-        props.station ||
-        props.code ||
-        props.name ||
-        props.id ||
-        `測站 #${fallbackIndex + 1}`
-      );
+      return props.station_id || props.station || props.code || props.name || props.id || `測站 #${fallbackIndex + 1}`;
     }
 
     function extractElevation(props) {
-      return toFiniteNumber(
-        props.elevation ?? props.elev ?? props.h ?? props.height ?? props.rl ?? props.mpd
-      );
+      return toFiniteNumber(props.elevation ?? props.elev ?? props.h ?? props.height ?? props.rl ?? props.mpd);
     }
 
     function parseJsonToRecords(raw, def) {
@@ -604,23 +481,11 @@
       let sourceItems = [];
 
       if (raw && raw.type === 'FeatureCollection' && Array.isArray(raw.features)) {
-        sourceItems = raw.features.map((f, idx) => ({
-          props: f.properties || {},
-          geom: f.geometry || null,
-          idx
-        }));
+        sourceItems = raw.features.map((f, idx) => ({ props: f.properties || {}, geom: f.geometry || null, idx }));
       } else if (Array.isArray(raw)) {
-        sourceItems = raw.map((item, idx) => ({
-          props: item || {},
-          geom: item?.geometry || null,
-          idx
-        }));
+        sourceItems = raw.map((item, idx) => ({ props: item || {}, geom: item?.geometry || null, idx }));
       } else if (raw && Array.isArray(raw.stations)) {
-        sourceItems = raw.stations.map((item, idx) => ({
-          props: item || {},
-          geom: item?.geometry || null,
-          idx
-        }));
+        sourceItems = raw.stations.map((item, idx) => ({ props: item || {}, geom: item?.geometry || null, idx }));
       }
 
       sourceItems.forEach(({ props, geom, idx }) => {
@@ -633,33 +498,23 @@
           const c0 = toFiniteNumber(geom.coordinates[0]);
           const c1 = toFiniteNumber(geom.coordinates[1]);
           if (c0 !== null && c1 !== null) {
-            if (Math.abs(c0) <= 180 && Math.abs(c1) <= 90) {
-              lng = c0;
-              lat = c1;
-            } else {
-              e = c0;
-              n = c1;
-            }
+            if (Math.abs(c0) <= 180 && Math.abs(c1) <= 90) { lng = c0; lat = c1; }
+            else { e = c0; n = c1; }
           }
         }
 
         if (lat === null || lng === null) {
           const candLat = toFiniteNumber(props.lat ?? props.latitude ?? props.Lat);
           const candLng = toFiniteNumber(props.lng ?? props.lon ?? props.longitude ?? props.Lng);
-          if (candLat !== null && candLng !== null) {
-            lat = candLat;
-            lng = candLng;
-          }
+          if (candLat !== null && candLng !== null) { lat = candLat; lng = candLng; }
         }
 
         if ((lat === null || lng === null) && e !== null && n !== null) {
           const converted = hkToWgs(e, n);
-          lat = converted.lat;
-          lng = converted.lng;
+          lat = converted.lat; lng = converted.lng;
         } else if (lat !== null && lng !== null && (e === null || n === null)) {
           const converted = wgsToHk(lng, lat);
-          e = converted.e;
-          n = converted.n;
+          e = converted.e; n = converted.n;
         }
 
         if (!Number.isFinite(lat) || !Number.isFinite(lng)) return;
@@ -672,15 +527,30 @@
           color: def.color,
           name: String(extractStationName(props, idx)),
           elevation: extractElevation(props),
-          e,
-          n,
-          lat,
-          lng,
-          props
+          e, n, lat, lng, props
         });
       });
 
       return records;
+    }
+
+    async function fetchJsonWithFallback(candidates) {
+      let lastErr = null;
+      for (const path of candidates) {
+        const url = `${encodeURI(path)}?v=${Date.now()}`;
+        try {
+          const res = await fetch(url);
+          if (!res.ok) {
+            lastErr = new Error(`${path} -> HTTP ${res.status}`);
+            continue;
+          }
+          const raw = await res.json();
+          return { raw, usedPath: path };
+        } catch (err) {
+          lastErr = new Error(`${path} -> ${err.message}`);
+        }
+      }
+      throw lastErr || new Error('找不到檔案');
     }
 
     function renderMarkers() {
@@ -693,8 +563,7 @@
       const filtered = allRecords.filter(rec => {
         if (categoryFilter !== 'ALL' && rec.categoryKey !== categoryFilter) return false;
         if (!query) return true;
-        const hay = `${rec.name} ${rec.categoryLabel} ${JSON.stringify(rec.props)}`.toLowerCase();
-        return hay.includes(query);
+        return `${rec.name} ${rec.categoryLabel} ${JSON.stringify(rec.props)}`.toLowerCase().includes(query);
       });
 
       filtered.forEach(rec => {
@@ -705,7 +574,6 @@
           fillColor: rec.color,
           fillOpacity: 0.92
         });
-
         marker.bindTooltip(`${rec.categoryLabel}：${escapeHtml(rec.name)}`, { direction: 'top' });
         marker.on('click', () => openInspector(rec));
         marker.addTo(layerGroups[rec.categoryKey]);
@@ -753,9 +621,7 @@
 
     function openInspector(rec) {
       selectedRecord = rec;
-      const panel = document.getElementById('inspector');
-      panel.classList.add('open');
-
+      document.getElementById('inspector').classList.add('open');
       document.getElementById('inspTitle').textContent = rec.name;
       document.getElementById('inspCategory').textContent = `圖層：${rec.categoryLabel}`;
       document.getElementById('inspE').textContent = rec.e !== null ? rec.e.toFixed(3) : '-';
@@ -779,15 +645,12 @@
 
       let okCount = 0;
       for (const def of LAYER_DEFS) {
-        const url = `${encodeURI(def.path)}?v=${Date.now()}`;
         try {
-          const res = await fetch(url);
-          if (!res.ok) throw new Error(`HTTP ${res.status}`);
-          const raw = await res.json();
+          const { raw, usedPath } = await fetchJsonWithFallback(def.candidates);
           const parsed = parseJsonToRecords(raw, def);
           allRecords.push(...parsed);
           document.getElementById(def.countId).textContent = String(parsed.length);
-          logMsg(`${def.label} 載入完成（${parsed.length} 筆）`);
+          logMsg(`${def.label} 載入完成（${parsed.length} 筆，來源：${usedPath}）`);
           okCount += 1;
         } catch (err) {
           document.getElementById(def.countId).textContent = 'ERR';
@@ -811,9 +674,7 @@
     function fitAllStations() {
       if (!allRecords.length) return;
       const bounds = L.latLngBounds(allRecords.map(r => [r.lat, r.lng]));
-      if (bounds.isValid()) {
-        map.fitBounds(bounds.pad(0.12));
-      }
+      if (bounds.isValid()) map.fitBounds(bounds.pad(0.12));
     }
 
     function exportGeoJson() {
@@ -821,10 +682,7 @@
         type: 'FeatureCollection',
         features: allRecords.map(r => ({
           type: 'Feature',
-          geometry: {
-            type: 'Point',
-            coordinates: [r.lng, r.lat]
-          },
+          geometry: { type: 'Point', coordinates: [r.lng, r.lat] },
           properties: {
             category: r.categoryLabel,
             station: r.name,
@@ -844,15 +702,11 @@
       logMsg(`已匯出 ${allRecords.length} 筆 GeoJSON`);
     }
 
-    // 事件綁定
     LAYER_DEFS.forEach(def => {
       document.getElementById(def.toggleId).addEventListener('change', e => {
         const group = layerGroups[def.key];
-        if (e.target.checked) {
-          group.addTo(map);
-        } else {
-          map.removeLayer(group);
-        }
+        if (e.target.checked) group.addTo(map);
+        else map.removeLayer(group);
       });
     });
 
