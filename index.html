@@ -439,14 +439,18 @@
                     items = raw;
                 } else if (raw && Array.isArray(raw.stations)) {
                     items = raw.stations;
+                } else if (raw && Array.isArray(raw.data)) {
+                    items = raw.data;
                 }
 
                 return items.map(function (st, idx) {
-                    let e = toNum(st.e ?? st.E ?? st.easting ?? st.Easting ?? st.x ?? st.X);
-                    let n = toNum(st.n ?? st.N ?? st.northing ?? st.Northing ?? st.y ?? st.Y);
+                    if (!st || typeof st !== "object") return null;
+
+                    let e = toNum(st.Easting_m ?? st.easting_m ?? st.e ?? st.E ?? st.easting ?? st.x ?? st.X);
+                    let n = toNum(st.Northing_m ?? st.northing_m ?? st.n ?? st.N ?? st.northing ?? st.y ?? st.Y);
                     let lat = toNum(st.lat ?? st.latitude);
                     let lng = toNum(st.lng ?? st.lon ?? st.longitude);
-                    const rl = toNum(st.rl ?? st.RL ?? st.mpd ?? st.mPD ?? st.elevation ?? st.elev ?? st.h ?? st.height);
+                    const rl = toNum(st.HKPD_m ?? st.hkpd_m ?? st.rl ?? st.RL ?? st.mpd ?? st.mPD ?? st.elevation ?? st.elev ?? st.h ?? st.height);
 
                     if (Array.isArray(st._coords) && st._coords.length >= 2) {
                         const c0 = toNum(st._coords[0]);
@@ -474,11 +478,18 @@
 
                     if (isNaN(lat) || isNaN(lng)) return null;
 
+                    const rawCode = st.STN_NO ?? st.code ?? st.station_id ?? st.station ?? st.id ?? `${cfg.label}-${idx + 1}`;
+                    const code = String(rawCode).replace(/\.0$/, "");
+                    const name = st.LOCALITY || st.locality || st.name || "";
+
                     return {
                         layerKey: cfg.key,
-                        code: st.code || st.station_id || st.station || st.id || `${cfg.label}-${idx + 1}`,
-                        name: st.name || "",
+                        code: code,
+                        name: name,
                         type: st.type || cfg.label,
+                        monuType: st.MONU_TYPE || "",
+                        claAcurcy: st.CLA_ACURCY || "",
+                        levAcurcy: st.LEV_ACURCY || "",
                         e: e,
                         n: n,
                         rl: isNaN(rl) ? null : rl,
@@ -508,7 +519,8 @@
 
                         const eStr = isNaN(st.e) ? "--" : Number(st.e).toFixed(3);
                         const nStr = isNaN(st.n) ? "--" : Number(st.n).toFixed(3);
-                        const rlHtml = st.rl !== null ? `平水：<code>${st.rl.toFixed(3)} mPD</code><br>` : "";
+                        const rlHtml = st.rl !== null ? `平水 (HKPD)：<code>${st.rl.toFixed(4)} m</code><br>` : "";
+                        const extraHtml = [st.monuType, st.claAcurcy, st.levAcurcy].filter(Boolean).join(" / ");
                         const targetUrl = (st.url && /^https?:\/\//i.test(st.url)) ? st.url : DEFAULT_STATION_URL;
 
                         const markerSt = L.circleMarker([st.lat, st.lng], {
@@ -521,9 +533,9 @@
                         });
 
                         const popupHtml = `
-                            <div style="font-size:12px;line-height:1.45;min-width:175px;">
+                            <div style="font-size:12px;line-height:1.45;min-width:185px;">
                                 <b>${escapeHtml(st.code)}</b> — ${escapeHtml(st.name || "")}<br>
-                                類別：${escapeHtml(st.type || cfg.label)}<br>
+                                類別：${escapeHtml(st.type || cfg.label)}${extraHtml ? `（${escapeHtml(extraHtml)}）` : ""}<br>
                                 E: <code>${eStr}</code> / N: <code>${nStr}</code><br>
                                 ${rlHtml}
                                 <div style="display:flex;gap:5px;margin-top:6px;flex-wrap:wrap;">
